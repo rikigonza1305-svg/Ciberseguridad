@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Firma Digital</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 25px;
+            background-color: #0057b8;
+            color: #333;
+        }
+
+        h2 {
+            font-weight: normal;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+            color: white;
+        }
+
+        .box {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 15px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 5px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 30px;
+            background-color: #e0e0e0;
+            border: 1px solid #adadad;
+            cursor: pointer;
+            font-size: 15px;
+            min-width: 180px;
+        }
+
+        button:hover {
+            background-color: #d4d4d4;
+        }
+
+        h3 {
+            color: white;
+        }
+
+        #console {
+            background: #222;
+            color: #00ff66;
+            font-family: monospace;
+            padding: 15px;
+            min-height: 120px;
+            white-space: pre-wrap;
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Firma</h2>
+
+    <div class="box">
+
+        <form id="signForm">
+
+            <div class="field">
+
+                <label for="archivo">
+                    Seleccionar documento o imagen:
+                </label>
+
+                <input type="file" id="archivo" name="archivo" required>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="button" onclick="enviarAccion('/firmar')">
+                    Firmar Documento
+                </button>
+
+                <button type="button" onclick="enviarAccion('/verificar')">
+                    Verificar Documento
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <h3>Resultado</h3>
+
+    <div id="console">
+        Esperando acción...
+    </div>
+
+    <script>
+
+        async function enviarAccion(endpoint) {
+
+            const input = document.getElementById('archivo');
+            const consoleDiv = document.getElementById('console');
+
+            if (!input.files[0]) {
+
+                consoleDiv.textContent =
+                    "Error: Selecciona un archivo antes de continuar.";
+
+                consoleDiv.style.color = "#ff6666";
+
+                return;
+            }
+
+            const formData = new FormData();
+
+            formData.append('archivo', input.files[0]);
+
+            consoleDiv.textContent = "Procesando...";
+
+            consoleDiv.style.color = "#ffffff";
+
+            try {
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.exito !== undefined) {
+
+                    consoleDiv.textContent = data.mensaje;
+
+                    consoleDiv.style.color =
+                        data.exito ? "#00ff66" : "#ff6666";
+
+                } else if (data.valido !== undefined) {
+
+                    consoleDiv.textContent = data.mensaje;
+
+                    consoleDiv.style.color =
+                        data.valido ? "#00ff66" : "#ff6666";
+                }
+
+            } catch (err) {
+
+                consoleDiv.textContent =
+                    "Error de conexión con el servidor.";
+
+                consoleDiv.style.color = "#ff6666";
+            }
+        }
+
+    </script>
+
+</body>
+</html>
+
